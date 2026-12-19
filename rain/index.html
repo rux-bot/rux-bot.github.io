@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>雨停之前 · 一封迟到十八年的委托</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08181d"><link rel="preload" as="image" href="rain.webp">
+<meta name="theme-color" content="#08181d"><link rel="preload" as="image" href="view0.webp">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#050f14;color:#f9ecd3;font:16px/1.7 Georgia,"Songti SC","STSong","SimSun",serif}button{color:inherit;font:inherit;cursor:pointer;background:none;border:none;touch-action:manipulation}button:active{transform:scale(.97)}button:focus-visible{outline:2px solid #e5b866}h1,h2,p{margin:0}b{font-weight:normal;color:#ffda94}
 main{position:relative;max-width:510px;margin:auto;background:#0b1c22;min-height:100vh;min-height:100dvh;box-shadow:0 0 100px #000;overflow:hidden;--gold:#edc48b}
 #screen{min-height:inherit;display:flex;flex-direction:column}header{position:absolute;z-index:5;top:0;left:0;width:100%;display:flex;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 16px 28px;background:linear-gradient(#051116da,transparent);align-items:center;pointer-events:none}
 header button,header span{font:14px/1.5 system-ui;letter-spacing:1px;text-shadow:0 1px 5px black}header button{pointer-events:auto;border:1px solid #ffe5b54d;border-radius:30px;background:#0c1b20aa;padding:7px 13px}
 .art{width:100%;position:relative;overflow:hidden;isolation:isolate;flex:none;aspect-ratio:1}
-.art:before,.thumb{content:"";background-image:url(rain.webp);background-size:201% 301%;background-position:var(--x) var(--y)}
+.art:before,.thumb{content:"";background-image:var(--picture);background-size:cover;background-position:center}
 .art:before{position:absolute;inset:0;z-index:-2;animation:fade 1s}
 .art:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 64%,#0b1c22)}
 .rain{position:absolute;inset:-100% -20% 0;pointer-events:none;animation:fall .85s linear infinite;background-image:repeating-linear-gradient(100deg,transparent 0 21px,#e6faff3b 22px,transparent 23px 54px);mask-image:repeating-linear-gradient(transparent,#000 2px,transparent 32px,transparent 100px);opacity:.55}
@@ -36,4 +36,197 @@ p{white-space:pre-line;line-height:1.85;letter-spacing:.035em;font-size:clamp(16
 @media(min-height:760px){.cover{margin-top:-8%}.cover h1{margin:10px 0}.cover p{margin:0}}
 </style></head>
 <body><main><header><span id="label"></span><button id="audio">声音 开</button></header><div id="screen"></div><div id="modal"></div></main>
-<audio id="line" playsinline preload="none"></audio><script src="case.js?v=2"></script><script src="game.js?v=2"></script></body></html>
+<audio id="line" playsinline preload="none"></audio><script>
+const prologue=[
+ [1,'2025 年　·　19:40','“幸，走的时候别忘了锁门。”','今天是你二十六岁生日。你请了假，回河湾镇帮林姨收拾照相馆。明早八点，店就要交给新房东了。\n\n林姨刚走。你摘下墙上最后一张照片，发现背面写着一行字。','把照片翻过来'],
+ [1,'旧相框背面','“幸，你还是一个人回来的吗？”','笔画一深一浅，那个“幸”字，最下面一横长得出奇。你上小学时也这么写。\n\n叮。叮。\n门外有谁在挠玻璃。','推开玻璃门'],
+ [0,'19:47　·　屋檐下','一条褪色的红领巾','小黑狗浑身湿透。它往你手里塞了张硬纸片，抖了抖耳朵，径直钻到柜台底下。\n\n你摸到它脖子上的红布。右下角有颗补歪的星星。那是你八岁时缝的。','展开取件单'],
+ [0,'河湾照相馆　·　存根 甲字七号','取件人　幸','寄存年份　2007 年\n交付年份　2025 年\n寄存人　　［被雨水洇开］\n\n“木匣放在柜台下。密码是那天，我真正到站的时刻。用四个数字。”','查清那天发生了什么']
+]
+const places=['照相馆','暗房','老车站']
+const evidence=[
+ [13,64,'铜铃底座','小黑，去接她','铜铃下面压了一张训犬卡。\n\n“一声，回窝。两声，去车站接幸。下雨就到长椅底下等。”\n\n卡片底下印着一只墨爪印。你用指腹摸了摸。它比门外这只小狗的脚掌大了一圈。'],
+ [73,56,'电话旁的便笺','最后两位知情人','林姨留了两个人的电话。一个是她自己，另一个是退休的陈师傅。\n\n“当年开七路车的就是他。幸，有些事你得问两个人。同一场雨，屋里屋外，听见的不一样。”'],
+ [52,81,'牛皮纸信封','一张没用完的月票','姓名　幸　　年龄　八岁\n出生年份　1999 年\n七路车　　少年宫至河湾\n平日到站　<b>17:40</b>\n\n那时你放学总爱坐最后一排。那天你也坐在那里，醒来时，窗外已经是陌生的芦苇荡。'],
+ [27,24,'晾晒绳','相纸背面的字','一张旧街景刚刚翻洗过。背面的蓝笔字还没干。\n\n“受小客人所托，今天重印。第六格和第七格不要裁边。她说，最重要的东西在最下面。”\n\n落款是林姨。'],
+ [36,72,'显影盘','站台上的钟','相纸上，七路车正从河湾站开走。长椅上搁着一把黄伞。钟楼指向 <b>17:40</b>。\n\n车窗最后一排露出一截黄色衣袖。你记得那件雨衣，袖口破了个小洞。那一站，你没下车。'],
+ [83,79,'第六格底片','长椅下面','你将底片对准灯。画面右侧，你穿着黄雨衣，刚从返程车下来。再往下看。\n\n长椅底下露出两只黑耳朵，耳朵下面有条红领巾。放大后，布角上有颗歪歪扭扭的星星。'],
+ [22,60,'旧黄伞','第七根伞骨','你按下伞扣。一张卷得很细的纸从伞柄里滑了出来。\n\n“那天我以为自己闯祸了。我在车窗上练习说对不起，写一遍，擦掉一遍。”\n\n那个长长的末横，又出现了。'],
+ [72,49,'红邮筒','司机的折返记录','邮筒背后夹着一本旧行车簿的复印件。陈师傅用红笔圈出了那天。\n\n“17:40 过河湾。至芦湾终点用时 14 分，停车 4 分，原路返回河湾再用 14 分。沿途无耽搁。”'],
+ [53,82,'水洼里的爪印','今夜的第二双脚','小爪印从长椅一直通到照相馆。旁边还有一串鞋印，走到屋檐下就停了。\n\n你看向街对面。一个戴着七路车旧制服帽的老人正低头擦眼镜。他的鞋底还在滴水。']
+]
+const voices={
+ driver:['陈师傅　·　七路车司机','“十八年前？那趟车我记得。小姑娘坐过了站，我又把她捎回来。她下车的时候，站牌底下空荡荡的。没有人来接她。”'],
+ aunt:['林姨　·　照相馆老板娘','“可我在暗房里听见了。门铃响了两声，接着就是一阵脚步声。我还喊呢，慢点儿跑，地上滑。”'],
+ truth:['陈师傅　·　补充证词','“哎哟，原来它藏在长椅底下。你再看那条红领巾。当年是你给小黑系的。今天，我把它系在了我家小狗的脖子上。取件单也是我给它的。”'],
+ xing:['磁带 A 面　·　幸，八岁','“喂？幸，听得见吗？我是八岁的你。今天我一个人坐车回家，坐过了站。我在车上忍了好久，没哭。可一下车，看见小黑在等我，我就哭了。你说奇不奇怪？”'],
+ last:['磁带 B 面　·　留给二十六岁的我','“所以，我跟照相馆的阿姨说好了。等你长到二十六岁，就把这张照片寄给你。万一那天，你也忍了好久呢？\n\n现在你到家啦。想哭就哭一小会儿吧。我和小黑，替你看着门。”']
+}
+const epilogues=[
+ ['把伞往它那边偏一点','伞下多了一双脚','陈师傅在街角等你。你把伞举高了些，让老人也站进来。\n\n“师傅，那天您怎么知道我坐过站了？”\n“车上没别人了，还有个小姑娘，拿手指在窗上写字呢。”\n\n他笑着说，那一路，他特意把车开得很慢。'],
+ ['坐到长椅上，陪它听雨','长椅的另一端','你坐在当年小黑躲雨的地方，给林姨拨了个电话。\n\n“姨，我最近……其实有点累。”\n\n电话那头响起拖鞋啪嗒啪嗒的声音。你以为信号断了。直到街角亮起一束手电。\n“往边上坐坐，给姨腾个地方。”'],
+ ['给未来的自己再拍一张','新的第一格','你把相机架回窗边，定时十秒。小狗偏偏在最后一秒扑过来，照片里只剩下半张笑脸和一只大鼻子。\n\n你拿起蓝笔，在背面写给三十六岁的幸。\n“这一张也别裁边。最重要的东西，还是在最下面。”']
+]
+
+const $=id=>document.getElementById(id),screenBox=$('screen'),modal=$('modal'),line=$('line')
+const key='rain-harbor-1'
+const fresh=()=>({page:'home',room:0,found:[],heard:[],ending:0})
+let s=fresh(),code='',ctx,master,muted=false,current='',resume=null
+try{resume=JSON.parse(localStorage.getItem(key))}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
+function sound(){
+ if(ctx){ctx.resume();return}
+ try{
+ ctx=new(window.AudioContext||window.webkitAudioContext)()
+ master=ctx.createGain();master.connect(ctx.destination);master.gain.value=muted?0:1
+ const buf=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),data=buf.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*.082
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+ src.buffer=buf;src.loop=true;filter.frequency.value=1350;src.connect(filter);filter.connect(master);src.start()
+ let beat=0
+ setInterval(()=>{if(document.hidden||muted)return
+ const n=[0,7,14,16,19,16,14,7,-5,2,11,14,16,14,11,2][beat++%16]
+ note(196*Math.pow(2,n/12),3.1,line.paused?.038:.012)},1250)
+ }catch{}
+}
+function note(f,t=.35,v=.052){
+ if(!master)return
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime
+ osc.frequency.value=f;gain.gain.value=.0001;gain.gain.exponentialRampToValueAtTime(v,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+t)
+ osc.connect(gain);gain.connect(master);osc.start();osc.stop(now+t)
+}
+function stop(){line.pause();current=''}
+function play(id){
+ if(muted)return
+ current=id;line.src=id+'.mp3';line.play().catch(()=>{})
+}
+$('audio').onclick=()=>{sound();muted=!muted;if(master)master.gain.value=muted?0:1
+ $('audio').textContent=muted?'声音 关':'声音 开';line.muted=muted;if(!muted){if(current&&line.paused)play(current);else note(660)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ctx?.suspend();line.pause()}else{ctx?.resume()}})
+const pos=n=>'--picture:url(view'+n+'.webp)'
+const art=(n,inside='')=>'<div class="art" style="'+pos(n)+'">'+([0,3].includes(n)?'<div class="rain"></div>':'')+inside+'</div>'
+const btn=(title,act,cl='btn')=>'<button class="'+cl+'" data-a="'+act+'">'+title+'</button>'
+const gold=(t,a)=>btn(t,a,'btn gold'),link=(t,a)=>btn(t,a,'text')
+const kicker=t=>'<div class="kicker">'+t+'</div>'
+const actions=(...items)=>'<div class="actions">'+items.join('')+'</div>'
+const content=(pic,tag,title,body,buttons,cls='')=>art(pic)+'<div class="content '+cls+'">'+kicker(tag)+'<h2>'+title+'</h2><p>'+body+'</p>'+buttons+'</div>'
+const panel=(tag,title,body)=>'<div class="panel">'+kicker(tag)+'<h2>'+title+'</h2>'+body+'</div>'
+function popup(body){modal.innerHTML='<div class="sheet">'+body+'</div>';document.body.style.overflow='hidden'}
+function closeSheet(){modal.innerHTML='';document.body.style.overflow=''}
+function go(page){s.page=page;code='';render()}
+function book(){
+ popup(kicker('幸的随身本')+'<h2>已收录 '+s.found.length+' / 9</h2><div class="mini">委托单　密码是那天真正到站的时刻。</div>'+list(s.found,'review')+actions(gold('收起手记','close')))
+}
+function list(ids,action){
+ return '<div class="list">'+ids.map(i=>btn('<div class="thumb" style="'+pos(1+Math.floor(i/3))+'"></div>'+evidence[i][2]+'<small>'+places[Math.floor(i/3)]+'</small>',action+':'+i,'entry')).join('')+'</div>'
+}
+function clue(i,review){
+ const [,,name,title,words]=evidence[i]
+ if(!s.found.includes(i)){s.found.push(i);render();note(880)}
+ popup(kicker(places[Math.floor(i/3)]+'　/　'+name)+'<div class="paper"><div class="mini">证物　0'+(i+1)+'</div><h2>'+title+'</h2><p>'+words+'</p></div>'+gold(review?'回到手记':'收好证物',review?'book':'close'))
+}
+function room(){
+ const seen=i=>s.found.includes(i),r=s.room
+ let pins=''
+ for(let i=r*3;i<r*3+3;i++){
+ const [x,y,n]=evidence[i]
+ pins+='<button aria-label="'+n+'" data-a="clue:'+i+'" style="left:'+x+'%;top:'+y+'%" class="mark '+(seen(i)?'seen':'')+'"><span>'+(seen(i)?'✓':'✦')+'</span></button>'
+ }
+ const done=s.found.length===9
+ return art(r+1,pins)+'<div class="content"><div class="row"><h2>'+places[r]+'</h2>'+btn('手记　'+s.found.length+' / 9','book','text')+'</div><div class="mini">'+(done?'两位证人都在等你。带上手记，去核实证词。':'轻触画面里的光点，搜查三个地点。')+'</div><div class="tabs">'+places.map((v,i)=>btn(v+'<small>'+s.found.filter(k=>Math.floor(k/3)===i).length+' / 3</small>','room:'+i,r===i?'on':'')).join('')+'</div>'+'<div class="aside">'+['窗外的雨把整条街都洗暗了。柜台下，小狗用鼻尖拱了拱那只木匣。','只有红灯还亮着。你闻到一股淡淡的醋酸味，和小时候一样。','末班车慢慢开远。站牌的玻璃上，映出你和小狗一高一矮的影子。'][r]+'</div>'+actions(gold(done?'走访两位证人':'听听小狗的提示',done?'p:talk':'next'))+'</div>'
+}
+function voice(id){
+ let [title,words]=voices[id]
+ return '<div class="quote"><b>'+title+'</b><p>'+words+'</p></div>'+btn('▷　重听这一段','listen:'+id,'voice')
+}
+function render(){
+ closeSheet();stop();window.scrollTo(0,0)
+ const p=s.page
+ if(p!=='home')save()
+ let html='',label='河湾镇　·　雨夜',v=''
+ screenBox.className=p==='search'?'scene':''
+ if(p==='home'){
+ label='河湾镇　·　雨'
+ html=art(0)+'<div class="content cover">'+kicker('河湾照相馆')+'<h1>雨停之前</h1><p>打烊前，一只小黑狗叼来一张取件单。<br>这张单子，已经等了十八年。</p>'+actions(gold(resume?'继续故事':'推开店门',resume?'resume':'new'),resume?link('从头开始','reset'):'<div class="mini">戴上耳机，听听那晚的雨</div>')+'</div>'
+ }else if(p.startsWith('intro')){
+ const i=+p.slice(5),[n,t,h,w,a]=prologue[i];label='序幕　 /　 最后一晚'
+ html=content(n,t,h,w,actions(gold(a,i===3?'p:search':'p:intro'+(i+1)),i?link('上一页','p:intro'+(i-1)):''))
+ }else if(p==='search'){label='第一幕　 /　 雨中的足迹';html=room()}
+ else if(p==='talk'){
+ label='第二幕　 /　 对不上口供的两个人'
+ html=content(3,'20:16　·　河湾站','那天，谁来接我了？','陈师傅正站在长椅边。你拨通林姨的电话，按下免提。雨点砸在铁皮顶上，像一车人同时鼓起了掌。',actions(...['driver','aunt'].map((k,i)=>btn((s.heard.includes(k)?'已听　':'')+(i?'问林姨，店里发生了什么':'问陈师傅，下车时看见了谁'),'ask:'+k)),s.heard.length===2?gold('核对证词','p:challenge'):'',link('回现场查看','p:search')))
+ }else if(p==='challenge'){
+ label='第二幕　 /　 出示证物'
+ html=panel('陈师傅的证词','“没有人来接她。”','<p>林姨听见两声铃响。哪件证物能<b>直接证明</b>，返程车到站时，有谁在等幸？</p>'+list([0,4,5,8],'show')+actions(link('查阅完整手记','book'),link('再问一遍','p:talk')))
+ }else if(p==='bell'){
+ label='第二幕　 /　 还差一件证物'
+ html=panel('林姨接过电话','“可它怎么知道你要回来？”','<p>店门当时关着，幸还在车上。再找一件证物，解释小黑为什么会提前跑到车站。</p>'+list([1,6,0,3],'pair')+actions(link('查阅完整手记','book')))
+ }else if(p==='truth'){
+ label='第二幕　 /　 路灯下';v='truth'
+ html=panel('证词修正','长椅底下的乘客','<p>两声铃，是去接幸的信号。你把第六格底片递过去。陈师傅架上眼镜，低低地笑了一声。</p>'+voice(v)+actions(gold('问他为什么偏偏是今天','p:who')))
+ }else if(p==='who'){
+ label='第二幕　 /　 未署名的委托'
+ html=content(0,'20:28　·　陈师傅','“今天，我也只是个邮差。”','“当年有个小客人，用一颗橘子糖付了邮费。林姨负责保管，我负责送。她嘱咐我，交给系红领巾的才算数。”\n\n小狗听见你提起小黑，立刻歪了歪脑袋。',actions(gold('回照相馆打开木匣','p:lock'),link('再听陈师傅的证词','p:truth')))
+ }else if(p==='lock'){
+ label='第三幕　 /　 木匣上的四位密码'
+ html=panel('取件单　甲字七号','真正到站的时刻','<p>你坐过了站。请按二十四小时制，输入那天你<b>下车</b>的时间。</p><div class="digits" id="digits"></div><div id="feedback"></div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'退格',0,'开锁'].map(x=>btn(x,'key:'+x,'key')).join('')+'</div><div class="row">'+link('查手记','book')+link('看提示','hint')+'</div>'+link('回到证词','p:truth'))
+ }else if(p==='sender'){
+ label='第三幕　 /　 寄存人'
+ html=content(4,'咔哒。锁开了。','一盒磁带，一张收据','收据写着“邮费，一颗橘子糖”。签名被水晕开了，只剩一道长长的末横。\n\n“请在我二十六岁生日那天，送给我。”\n\n你知道是谁留下这份委托了吗？',actions(btn('替我守着秘密的林姨','wrong'),gold('十八年前的我','p:xing'),btn('当年开车的陈师傅','wrong')))
+ }else if(p==='xing'||p==='last'){
+ label='终幕　 /　 磁带转动的声音';v=p
+ html=art(p==='xing'?4:5)+'<div class="content">'+kicker(p==='xing'?'2007 年　·　河湾镇':'翻到背面，按下播放键')+voice(v)+actions(gold(p==='xing'?'翻到磁带 B 面':'取出最后一张照片',p==='xing'?'p:last':'p:choose'))+'</div>'
+ }else if(p==='choose'){
+ label='终幕　 /　 第七格底片'
+ html=content(5,'照片背面　·　八岁的幸','“这次，换我来接你。”','第七格没裁边的照片里，小黑紧挨着你坐在河边。你记起来了。那晚，林姨把相机搁在台阶上，陪你们等到了雨停。\n\n脚边传来一声小小的喷嚏。',actions(...epilogues.map((a,i)=>btn(a[0],'end:'+i))))
+ }else if(p==='end'){
+ const [,title,body]=epilogues[s.ending];label='尾声　 /　 '+['归途','长椅','合照'][s.ending]
+ html=content([3,0,1][s.ending],'写给幸　·　雨声渐轻',title,body,actions(gold('把照片放进口袋','p:credits'),link('换一种选择','p:choose')))
+ }else if(p==='credits'){
+ label='雨停之前　 /　 终章'
+ html=content(5,'河湾照相馆　·　最后一页','那天的幸，到家了。','十八年前，你坐过了站。小黑在长椅下等了三十二分钟。十八年后，你给自己寄出的那份陪伴，准时到了。\n\n门外，雨停了。',actions(gold('还有一张小纸条','p:note'),link('再听一次童年的声音','p:xing'),link('重选尾声','p:choose')))
+ }
+ if(p==='note'){
+ label='雨停之前　 /　 完'
+ html=art(0)+'<div class="content"><div class="paper"><div class="mini">夹在照片背后的小纸条</div><h2>还有几句话</h2><p>本来想给你讲个笑话，想了半天，没想出一个好笑的。<br><br>就拜托这只小黑狗，绕了点路，来陪你一会儿。<br><br>你摸摸它的头，它就知道啦。</p></div>'+actions(gold('摸摸小黑狗','pet'),link('再走一遍那条街','reset'))+'</div>'
+ }
+ $('label').textContent=label;screenBox.innerHTML=html;if(p==='lock')digits()
+ if(v)play(v)
+}
+function digits(){$('digits').innerHTML=(code+'····').slice(0,4).split('').map(ch=>'<i>'+ch+'</i>').join('')}
+function keypress(k){
+ if(k==='开锁'){
+ if(code==='1812'){note(1047);go('sender');return}
+ $('feedback').textContent=code==='1740'?'那是第一次路过，你还在车上。':'锁没动。再核对一下折返记录。';code=''
+ }else{code=k==='退格'?code.slice(0,-1):(code+k).slice(0,4);$('feedback').textContent=''}
+ digits()
+}
+document.addEventListener('click',e=>{
+ const target=e.target.closest('[data-a]');if(!target)return
+ sound();note(540,.14,.024)
+ const [a,x]=target.dataset.a.split(':'),i=Number(x)
+ switch(a){
+ case 'pet':note(523);setTimeout(()=>note(659),140);setTimeout(()=>note(784),310);target.innerText='它把下巴搁在了你手心里。';document.querySelector('.art').animate?.([{transform:'scale(1)'},{transform:'scale(1.055)'},{transform:'scale(1)'}],{duration:950});break
+ case 'new':s=fresh();go('intro0');break
+ case 'reset':popup('<h2>从第一幕重新开始？</h2><p>本次搜证进度会被清除。</p>'+actions(gold('重新开始','new'),link('保留进度','close')));break
+ case 'resume':s=resume;render();break
+ case 'p':go(x);break
+ case 'room':s.room=i;render();break
+ case 'next':{const j=evidence.findIndex((_,k)=>!s.found.includes(k));s.room=Math.floor(j/3);render();popup(kicker('小狗带你来到'+places[s.room])+'<h2>它朝一个方向摇尾巴</h2><p>顺着它的目光，你注意到了'+evidence[j][2]+'。轻触那里的光点。</p>'+actions(gold('去看看','close')));break}
+ case 'clue':case 'review':clue(i,a==='review');break
+ case 'book':book();break
+ case 'close':stop();closeSheet();break
+ case 'ask':if(!s.heard.includes(x))s.heard.push(x);render();popup(voice(x)+actions(gold('记下这段证词','close')));play(x);break
+ case 'listen':if(muted)$('audio').click();play(x);break
+ case 'show':if(i===5)go('bell');else popup('<h2>陈师傅摇了摇头</h2><p>'+({0:'“这是平常的习惯。那天那么大的雨，你确定它也去了？”',4:'“这是去程的车。你还没醒呢，再看看返程。”',8:'“脚印是今晚的。有没有当时拍下来的东西？”'})[i]+'</p>'+actions(gold('换一件证物','close')));break
+ case 'pair':if(i===0){note(880);setTimeout(()=>note(880),380);go('truth')}else popup('<h2>再想想林姨听见了什么</h2><p>有人跑出去以前，先响了两声。那是什么信号？</p>'+actions(gold('再找找','close')));break
+ case 'hint':popup('<h2>去程、停靠、返程</h2><p>17:40 是第一次经过车站。再加上去终点的 14 分钟、停车的 4 分钟和回程的 14 分钟。记得小时要进位。</p>'+actions(gold('再试一次','close')));break
+ case 'key':keypress(x);break
+ case 'wrong':popup('<h2>再看看收据</h2><p>那天满八岁的人，在十八年后的今天，刚好二十六岁。谁会用糖果付邮费呢？</p>'+actions(gold('我再想想','close')));break
+ case 'end':s.ending=i;go('end');break
+ }
+})
+render()
+
+
+</script></body></html>
